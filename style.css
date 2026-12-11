@@ -834,3 +834,110 @@ b {
 #thumb {
   object-position: center top;
 }
+#clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+#crop {
+  margin-left: auto;
+  color: var(--accent);
+  font-size: 13px;
+}
+#replace {
+  margin-left: 0;
+}
+#editor {
+  width: min(92vw, 620px);
+  padding: 20px;
+  max-height: 95dvh;
+}
+#editor p {
+  color: var(--hint);
+  font-size: 13px;
+  margin: 10px 0;
+}
+#studio {
+  display: grid;
+  place-items: center;
+  background: #101119;
+  padding: 12px 0;
+  margin-bottom: 12px;
+}
+#photo {
+  position: relative;
+}
+#original {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+#frame {
+  position: absolute;
+  box-shadow: 0 0 0 100vmax #101119a8;
+  outline: 2px solid var(--purple);
+  cursor: move;
+  touch-action: none;
+}
+#studio {
+  overflow: hidden;
+}
+#frame i {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+}
+#frame i:after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: white;
+  border: 2px solid var(--purple);
+  border-radius: 4px;
+}
+#editor .line button:not(.primary) {
+  font-size: 13px;
+  color: var(--accent);
+}
+#insets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0;
+}
+#editor .line:last-of-type {
+  align-items: end;
+  gap: 14px;
+}
+#editor .line label {
+  min-width: 0;
+}
+#editor #cropError {
+  color: #ffb298;
+}
+@media (max-width: 540px) {
+  #editor {
+    padding: 13px;
+  }
+  #insets label {
+    font-size: 11px;
+  }
+  #editor input[type="number"] {
+    padding: 0 5px;
+    height: 36px;
+  }
+  #thumb {
+    display: none;
+  }
+  #editor .primary {
+    height: 37px;
+    font-size: 13px;
+  }
+  #editor .line button:not(.primary) {
+    font-size: 12px;
+  }
+}

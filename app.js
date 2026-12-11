@@ -5,6 +5,12 @@ const viewport = el("viewport"),
 const pressed = (id) => el(id).getAttribute("aria-pressed") === "true";
 const press = (id, state) => el(id).setAttribute("aria-pressed", String(state));
 const art = () => el("art");
+let crop = null;
+function region() {
+  return (
+    crop ?? { left: 0, top: 0, w: art().naturalWidth, h: art().naturalHeight }
+  );
+}
 const excluded = new Set();
 let gridShape = "";
 function updateSelection() {
@@ -76,7 +82,7 @@ el("m").onclick = () => setUnits(1000);
 el("cm").onclick = () => setUnits(10);
 function resizePoster(id) {
   const value = el(id).valueAsNumber * unit;
-  const ratio = art().naturalWidth / art().naturalHeight || 2 / 3;
+  const ratio = region().w / region().h || 2 / 3;
   if (id === "width") width = value;
   else height = value;
   if (pressed("lock") && ratio && value > 0) {
@@ -101,6 +107,7 @@ for (const id of ["portrait", "landscape"])
 for (const id of ["margin", "overlap", "marks", "numbers"])
   el(id).oninput = update;
 function update() {
+  el("crop").disabled = loading || saving || !art().naturalWidth;
   const margin = el("margin").valueAsNumber,
     overlap = el("overlap").valueAsNumber;
   const marks = el("marks").checked,
@@ -131,8 +138,7 @@ function update() {
   el("distortion").hidden =
     !!reason ||
     pressed("lock") ||
-    Math.abs(width / height / (art().naturalWidth / art().naturalHeight) - 1) <
-      0.001;
+    Math.abs(width / height / (region().w / region().h) - 1) < 0.001;
   plan = null;
   el("hint").parentElement.hidden = !!reason;
   if (reason) {
@@ -152,20 +158,25 @@ function update() {
   el("horizontal").textContent = dimension(width);
   el("vertical").textContent = dimension(height);
   el("details").textContent = art().naturalWidth
-    ? art().naturalWidth +
+    ? region().w +
       " × " +
-      art().naturalHeight +
+      region().h +
       " px · " +
-      Math.round(
-        25.4 *
-          Math.min(art().naturalWidth / width, art().naturalHeight / height),
-      ) +
+      Math.round(25.4 * Math.min(region().w / width, region().h / height)) +
       " PPI"
     : "Загрузка…";
   render();
 }
 function render() {
   if (!plan) return;
+  const area = region();
+  if (area.w && area.h)
+    Object.assign(art().style, {
+      width: (100 * art().naturalWidth) / area.w + "%",
+      height: (100 * art().naturalHeight) / area.h + "%",
+      left: (-100 * area.left) / area.w + "%",
+      top: (-100 * area.top) / area.h + "%",
+    });
   updateSelection();
   const { x, y, overlap } = plan;
   const vw = viewport.clientWidth,
@@ -251,7 +262,7 @@ el("file").onchange = (e) => {
   e.target.value = "";
 };
 async function openImage(file) {
-  if (!file || saving) return;
+  if (!file || saving || el("editor").open) return;
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type))
     return toast("Выберите изображение JPG, PNG или WebP.");
   const current = ++ticket;
@@ -267,6 +278,7 @@ async function openImage(file) {
     img.alt = "Предпросмотр плаката";
     img.draggable = false;
     art().replaceWith(img);
+    crop = null;
     excluded.clear();
     if (uploadURL) URL.revokeObjectURL(uploadURL);
     uploadURL = url;
@@ -316,7 +328,8 @@ el("save").onclick = async () => {
     (i) => !excluded.has(i),
   );
   if (!selected.length) return;
-  const snapshot = { ...plan, selected };
+  const snapshot = { ...plan, selected, area: region() };
+  el("crop").disabled = true;
   const save = el("save"),
     original = save.innerHTML;
   saving = true;

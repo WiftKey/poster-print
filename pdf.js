@@ -61,8 +61,7 @@ async function makePDF(img, plan, progress) {
   const ctx = canvas.getContext("2d", { alpha: false });
   const tiles = [];
   const limit = 3072;
-  const W = img.naturalWidth,
-    H = img.naturalHeight;
+  const { w: W, h: H, left: sourceX, top: sourceY } = plan.area;
   const tileCount = Math.ceil(W / limit) * Math.ceil(H / limit);
   for (let top = 0; top < H; top += limit) {
     for (let left = 0; left < W; left += limit) {
@@ -71,7 +70,7 @@ async function makePDF(img, plan, progress) {
       const h = (canvas.height = Math.min(limit, H - top));
       ctx.fillStyle = "white";
       ctx.fillRect(0, 0, w, h);
-      ctx.drawImage(img, left, top, w, h, 0, 0, w, h);
+      ctx.drawImage(img, sourceX + left, sourceY + top, w, h, 0, 0, w, h);
       const blob = await new Promise((resolve) =>
         canvas.toBlob(resolve, "image/jpeg", 0.97),
       );
