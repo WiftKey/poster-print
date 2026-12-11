@@ -17,7 +17,7 @@
       content="https://wiftkey.github.io/poster-print/fuji.png"
     />
     <link rel="icon" href="icon.svg" />
-    <link rel="stylesheet" href="style.css?v=2" />
+    <link rel="stylesheet" href="style.css?v=3" />
   </head>
   <body>
     <header>
@@ -228,6 +228,10 @@
               />
               <div id="cells"></div>
             </div>
+          </div>
+          <div class="selection">
+            <span id="hint"></span>
+            <button id="restore" hidden>Вернуть все</button>
           </div>
           <div class="source">
             <img id="thumb" alt="" src="portrait.png" />
@@ -517,7 +521,7 @@
     </dialog>
     <div id="drop" hidden>Перетащите изображение сюда</div>
     <div id="toast" role="status" hidden></div>
-    <script src="pdf.js"></script>
-    <script src="app.js?v=2"></script>
+    <script src="pdf.js?v=3"></script>
+    <script src="app.js?v=3"></script>
   </body>
 </html>

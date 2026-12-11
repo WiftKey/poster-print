@@ -5,6 +5,37 @@ const viewport = el("viewport"),
 const pressed = (id) => el(id).getAttribute("aria-pressed") === "true";
 const press = (id, state) => el(id).setAttribute("aria-pressed", String(state));
 const art = () => el("art");
+const excluded = new Set();
+let gridShape = "";
+function updateSelection() {
+  const count = plan.count - excluded.size;
+  const word = { one: "лист", few: "листа", many: "листов" }[
+    plural.select(count)
+  ];
+  el("total").textContent = count + " " + word + " А4";
+  el("save").disabled = !count || saving || loading || !art().naturalWidth;
+  el("restore").hidden = !excluded.size;
+  el("hint").textContent = !count
+    ? "Выберите хотя бы один лист для печати."
+    : excluded.size
+      ? "В PDF попадёт " +
+        count +
+        " из " +
+        plan.count +
+        ". Штриховка — пропуск."
+      : pressed("grid")
+        ? "Нажмите на лист, чтобы исключить его из PDF."
+        : "Включите сетку для выбора листов.";
+}
+el("restore").onclick = () => {
+  excluded.clear();
+  update();
+};
+function setCellState(cell, index) {
+  const included = !excluded.has(index);
+  cell.setAttribute("aria-pressed", String(included));
+  cell.title = (included ? "Исключить лист " : "Вернуть лист ") + (index + 1);
+}
 let unit = 10,
   width = 540,
   height = 810,
@@ -103,6 +134,7 @@ function update() {
     Math.abs(width / height / (art().naturalWidth / art().naturalHeight) - 1) <
       0.001;
   plan = null;
+  el("hint").parentElement.hidden = !!reason;
   if (reason) {
     el("total").textContent = "—";
     el("matrix").textContent = "";
@@ -111,11 +143,10 @@ function update() {
   }
   board.hidden = false;
   plan = { ...next, marks, numbers };
-  const { x, y, count } = plan;
-  const word = { one: "лист", few: "листа", many: "листов" }[
-    plural.select(count)
-  ];
-  el("total").textContent = count + " " + word + " А4";
+  const { x, y } = plan;
+  const shape = x.count + "x" + y.count;
+  if (gridShape !== shape) excluded.clear();
+  gridShape = shape;
   el("matrix").textContent = x.count + " × " + y.count;
   el("matrix").title = "Столбцы × ряды";
   el("horizontal").textContent = dimension(width);
@@ -135,6 +166,7 @@ function update() {
 }
 function render() {
   if (!plan) return;
+  updateSelection();
   const { x, y, overlap } = plan;
   const vw = viewport.clientWidth,
     vh = viewport.clientHeight;
@@ -166,7 +198,15 @@ function render() {
   cells.style.gridTemplateRows = tracks(y);
   const rowCells = document.createDocumentFragment();
   for (let i = 0; i < plan.count; i++) {
-    const cell = document.createElement("div");
+    const cell = document.createElement("button");
+    cell.setAttribute("aria-label", "Лист " + (i + 1));
+    setCellState(cell, i);
+    cell.onclick = () => {
+      if (excluded.has(i)) excluded.delete(i);
+      else excluded.add(i);
+      setCellState(cell, i);
+      updateSelection();
+    };
     cell.className =
       "cell" + (i % x.count ? " left" : "") + (i >= x.count ? " top" : "");
     if (plan.numbers && w / x.count > 44 && h / y.count > 34) {
@@ -227,6 +267,7 @@ async function openImage(file) {
     img.alt = "Предпросмотр плаката";
     img.draggable = false;
     art().replaceWith(img);
+    excluded.clear();
     if (uploadURL) URL.revokeObjectURL(uploadURL);
     uploadURL = url;
     el("thumb").src = url;
@@ -271,7 +312,11 @@ window.addEventListener("paste", (e) => {
 });
 el("save").onclick = async () => {
   if (!plan || loading || saving) return;
-  const snapshot = plan;
+  const selected = Array.from({ length: plan.count }, (_, i) => i).filter(
+    (i) => !excluded.has(i),
+  );
+  if (!selected.length) return;
+  const snapshot = { ...plan, selected };
   const save = el("save"),
     original = save.innerHTML;
   saving = true;
@@ -288,7 +333,7 @@ el("save").onclick = async () => {
     link.download =
       el("name").textContent.replace(/\.[^.]+$/, "") +
       "-A4-" +
-      snapshot.count +
+      snapshot.selected.length +
       ".pdf";
     document.body.append(link);
     link.click();

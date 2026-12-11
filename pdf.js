@@ -19,7 +19,8 @@ function layoutPoster(width, height, landscape, margin, overlap) {
 }
 
 async function makePDF(img, plan, progress) {
-  const { x, y, width, height, count, marks, numbers } = plan;
+  const { x, y, width, height, selected, marks, numbers } = plan;
+  const count = selected.length;
   const pt = (mm) => Number(((mm * 72) / 25.4).toFixed(5));
   const parts = [];
   const offsets = [0];
@@ -99,7 +100,8 @@ async function makePDF(img, plan, progress) {
     B = y.padding,
     R = L + x.span,
     T = B + y.span;
-  for (const [index, id] of pages.entries()) {
+  for (const [page, id] of pages.entries()) {
+    const index = selected[page];
     const col = index % x.count,
       row = Math.floor(index / x.count);
     const ox = col * x.step,
@@ -150,7 +152,7 @@ async function makePDF(img, plan, progress) {
     }
     if (numbers) {
       const label =
-        index + 1 + " / " + count + "    R" + (row + 1) + " C" + (col + 1);
+        index + 1 + " / " + plan.count + "    R" + (row + 1) + " C" + (col + 1);
       content +=
         "BT /F 8 Tf 0.25 g " +
         pt(x.paper / 2 - 14) +

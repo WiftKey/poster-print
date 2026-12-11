@@ -270,15 +270,52 @@ h2 svg {
 }
 #cells {
   display: grid;
-  pointer-events: none;
   overflow: hidden;
 }
 .cell {
   position: relative;
+  min-width: 0;
+  min-height: 0;
+  outline-offset: -3px;
+}
+.cell:focus-visible {
+  outline-offset: -3px;
+}
+.cell:hover {
+  background: #a35cff40;
+  box-shadow: inset 0 0 0 2px #a35cff;
+}
+.cell[aria-pressed="false"] {
+  background: repeating-linear-gradient(
+    135deg,
+    #141320ad 0 6px,
+    #43394ea8 6px 8px
+  );
+}
+.cell[aria-pressed="false"] span {
+  text-decoration: line-through;
+  background: #534958;
+}
+.selection {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: #c6c3d5;
+}
+#restore {
+  color: var(--accent);
+  white-space: nowrap;
 }
 .cell.left::before,
 .cell.top::after {
   position: absolute;
+  pointer-events: none;
+  top: 0;
+  left: 0;
   content: "";
   background: #fff2;
 }
@@ -295,11 +332,11 @@ h2 svg {
   height: var(--strip);
 }
 .cell.left {
-  border-left: 1px dashed #fffe;
+  border-left: 1px dashed #9188a5;
   box-shadow: -1px 0 #19122150;
 }
 .cell.top {
-  border-top: 1px dashed #fffe;
+  border-top: 1px dashed #9188a5;
 }
 .cell span {
   display: inline-grid;
@@ -794,4 +831,6 @@ b {
     gap: 6px;
   }
 }
-#thumb { object-position: center top; }
+#thumb {
+  object-position: center top;
+}
