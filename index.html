@@ -17,7 +17,7 @@
       content="https://wiftkey.github.io/poster-print/fuji.png"
     />
     <link rel="icon" href="icon.svg" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=2" />
   </head>
   <body>
     <header>
@@ -222,7 +222,7 @@
               <div id="vertical" class="measure"></div>
               <img
                 id="art"
-                src="fuji.png"
+                src="portrait.png"
                 draggable="false"
                 alt="Предпросмотр плаката"
               />
@@ -230,9 +230,9 @@
             </div>
           </div>
           <div class="source">
-            <img id="thumb" alt="" src="fuji.png" />
+            <img id="thumb" alt="" src="portrait.png" />
             <div class="filename">
-              <strong id="name">Фудзи.png</strong><span id="details"></span>
+              <strong id="name">Портрет.png</strong><span id="details"></span>
             </div>
             <button id="replace" title="Заменить изображение">
               <svg
@@ -295,7 +295,7 @@
                   id="width"
                   min="0.001"
                   step="any"
-                  value="57"
+                  value="54"
                   inputmode="decimal"
               /></label>
               <button
@@ -328,7 +328,7 @@
                   id="height"
                   min="0.001"
                   step="any"
-                  value="38"
+                  value="81"
                   inputmode="decimal"
               /></label>
             </div>
@@ -518,6 +518,6 @@
     <div id="drop" hidden>Перетащите изображение сюда</div>
     <div id="toast" role="status" hidden></div>
     <script src="pdf.js"></script>
-    <script src="app.js"></script>
+    <script src="app.js?v=2"></script>
   </body>
 </html>

@@ -794,3 +794,4 @@ b {
     gap: 6px;
   }
 }
+#thumb { object-position: center top; }

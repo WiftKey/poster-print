@@ -6,8 +6,8 @@ const pressed = (id) => el(id).getAttribute("aria-pressed") === "true";
 const press = (id, state) => el(id).setAttribute("aria-pressed", String(state));
 const art = () => el("art");
 let unit = 10,
-  width = 570,
-  height = 380,
+  width = 540,
+  height = 810,
   zoom = 1,
   plan,
   loading = true,
@@ -45,7 +45,7 @@ el("m").onclick = () => setUnits(1000);
 el("cm").onclick = () => setUnits(10);
 function resizePoster(id) {
   const value = el(id).valueAsNumber * unit;
-  const ratio = art().naturalWidth / art().naturalHeight || 1.5;
+  const ratio = art().naturalWidth / art().naturalHeight || 2 / 3;
   if (id === "width") width = value;
   else height = value;
   if (pressed("lock") && ratio && value > 0) {
@@ -231,7 +231,7 @@ async function openImage(file) {
     uploadURL = url;
     el("thumb").src = url;
     el("name").textContent = file.name;
-    if (!Number.isFinite(width) || width <= 0) width = 570;
+    if (!Number.isFinite(width) || width <= 0) width = 540;
     if (pressed("lock")) {
       height = (width * img.naturalHeight) / img.naturalWidth;
       if (height > 30000) {
